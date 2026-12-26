@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your progress — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/progress.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="progress-head">
+  <div>
+    <h1 class="page-title">Your progress</h1>
+    <p class="section-sub">Consistency is built one return at a time.</p>
+  </div>
+  <span class="range-label">{{ range_label }}</span>
+</section>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <p class="kpi-value">{{ month_checkins }}</p>
+    <p class="kpi-meta">check-ins this month</p>
+  </article>
+  <article class="kpi-card">
+    <p class="kpi-value">{{ completion_pct }}%</p>
+    <p class="kpi-meta">of planned habits completed</p>
+  </article>
+  <article class="kpi-card">
+    <p class="kpi-value">{{ current_streak }} days</p>
+    <p class="kpi-meta">Current streak</p>
+    <p class="kpi-sub">Longest streak: {{ longest_streak }} days</p>
+  </article>
+</section>
+
+<section class="progress-columns">
+  <div>
+    <h2>Weekly check-ins</h2>
+    <div class="bar-chart" role="img" aria-label="Weekly check-ins bar chart">
+      {% for bar in weekly_bars %}
+        <div class="bar-col">
+          <div class="bar-track">
+            <div class="bar-fill" style="height: {{ bar.height_pct }}%;"></div>
+          </div>
+          <span class="bar-label">{{ bar.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <h2>By habit</h2>
+    <ul class="habit-bars">
+      {% for item in by_habit %}
+        <li>
+          <div class="habit-bar-head">
+            <span>{{ item.name }}</span>
+            <span>{{ item.completed }} of {{ item.planned }} ({{ item.pct }}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ item.pct }}%;"></div>
+          </div>
+        </li>
+      {% empty %}
+        <li class="section-sub">No habit progress yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<p class="bottom-note">Every check-in counts—even after a missed day.</p>
+{% endblock %}

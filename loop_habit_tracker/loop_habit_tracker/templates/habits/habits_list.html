@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your habits — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/habits.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="habits-head">
+  <div>
+    <h1 class="page-title">Your habits</h1>
+    <p class="section-sub">Small routines, steady returns.</p>
+  </div>
+  <div class="habits-actions">
+    <span class="active-count" id="active-habits-count">{{ active_count }} active habits</span>
+    <a href="{% url 'habit_create' %}" class="btn-primary-sm">Add a habit</a>
+  </div>
+</section>
+
+<p class="api-status" role="status" aria-live="polite"></p>
+
+<ul class="habits-list">
+  {% for h in habits %}
+    <li class="habit-row" data-habit-row>
+      <div>
+        <div class="habit-name">{{ h.name }}</div>
+        <div class="habit-meta">{{ h.goal_amount }} {{ h.get_unit_display|lower }} · {{ h.schedule_summary }} · {{ h.reminder_summary }}</div>
+      </div>
+      <div class="habit-row-actions">
+      <a class="link-btn" href="{% url 'habit_edit' h.id %}">Edit</a>
+      <form method="post" action="{% url 'habit_toggle' h.id %}" class="toggle-form" data-ajax-toggle data-api-url="{% url 'api:habit-detail' h.id %}">
+        {% csrf_token %}
+        <button type="submit" class="switch-control" aria-pressed="{{ h.is_active|yesno:'true,false' }}">
+          <span class="switch-track {% if h.is_active %}is-on{% endif %}">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="switch-label">{% if h.is_active %}Active{% else %}Paused{% endif %}</span>
+        </button>
+      </form>
+      <button type="button" class="link-btn danger-link" data-api-delete="{% url 'api:habit-detail' h.id %}">Delete</button>
+      </div>
+    </li>
+  {% empty %}
+    <li class="empty-row">No habits created yet.</li>
+  {% endfor %}
+</ul>
+
+<p class="bottom-note">Missed a day? Pick up where you left off.</p>
+{% endblock %}

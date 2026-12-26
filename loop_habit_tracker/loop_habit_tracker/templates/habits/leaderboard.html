@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Leaderboard — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/leaderboard.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="board-head">
+  <div>
+    <h1 class="page-title">Leaderboard</h1>
+    <p class="section-sub">A little progress, shared with your circle.</p>
+  </div>
+  <div class="board-dates">
+    <strong>This week</strong>
+    <span>{{ week_end_label }}</span>
+  </div>
+</section>
+
+<section class="board-card">
+  <div class="board-card-top">
+    <h2>{% if is_demo %}Demo leaderboard{% else %}Your circle{% endif %}</h2>
+    <span class="board-pill">{{ entries|length }} participants</span>
+  </div>
+
+  <table class="board-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Friend</th>
+        <th>Habits completed</th>
+        <th>Most recent</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in entries %}
+        <tr>
+          <td class="rank-cell">{{ row.rank }}</td>
+          <td class="friend-cell">{{ row.name }}</td>
+          <td>{{ row.completed }} of {{ row.total }} habits</td>
+          <td class="recent-cell">{{ row.most_recent }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="4" class="recent-cell">No entries yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

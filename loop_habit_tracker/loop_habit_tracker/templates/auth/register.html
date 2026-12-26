@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}" />{% endblock %}
+
+{% block nav_links %}
+  <a href="{% url 'login' %}" class="muted-nav-link">Already have an account? <span class="underline">Sign in</span></a>
+{% endblock %}
+
+{% block content %}
+<section class="auth-center">
+  <h1 class="auth-heading">Create your account</h1>
+  <p class="auth-sub">Start small. Come back around.</p>
+
+  <form method="post" class="auth-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="field">
+      <label for="id_name">Name</label>
+      {{ form.name }}
+      {% for err in form.name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="id_email">Email</label>
+      {{ form.email }}
+      {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="id_password">Password</label>
+      {{ form.password }}
+      {% for err in form.password.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+    </div>
+
+    <label class="checkbox-row">
+      {{ form.agree_terms }}
+      <span>I agree to the Terms and Privacy Policy.</span>
+    </label>
+    {% for err in form.agree_terms.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+
+    <button type="submit" class="btn-primary">Create account</button>
+  </form>
+</section>
+{% endblock %}

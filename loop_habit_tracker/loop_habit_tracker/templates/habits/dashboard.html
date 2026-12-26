@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="dash-top">
+  <div>
+    <p class="date-kicker">{{ today_formatted }}</p>
+    <h1 class="page-title">Your day, in rhythm.</h1>
+  </div>
+  <a href="{% url 'habits_list' %}" class="btn-outline">Edit habits</a>
+</section>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <p class="kpi-label">Current streak</p>
+    <p class="kpi-value">{{ current_streak }} days</p>
+    <p class="kpi-meta">Your longest is {{ longest_streak }} days</p>
+  </article>
+  <article class="kpi-card">
+    <p class="kpi-label">This week</p>
+    <p class="kpi-value">{{ week_checkins_total }} <span class="kpi-denom">/ {{ week_target }}</span></p>
+    <p class="kpi-meta">Habit check-ins completed</p>
+  </article>
+  <article class="kpi-card">
+    <p class="kpi-label">Best habit</p>
+    <p class="kpi-value">{% if best_habit %}{{ best_habit.name }}{% else %}—{% endif %}</p>
+    <p class="kpi-meta">{% if best_habit %}{{ best_habit_count }} check-ins total{% else %}Add a habit to begin{% endif %}</p>
+  </article>
+</section>
+
+<section class="dash-columns">
+  <div class="today-col">
+    <div class="section-head">
+      <div>
+        <h2>Today's habits</h2>
+        <p class="section-sub">A little progress still counts.</p>
+      </div>
+      <span class="section-counter" id="today-counter">{{ done_count }} of {{ total_count }} done</span>
+    </div>
+    <p class="api-status" role="status" aria-live="polite"></p>
+
+    <ul class="habit-checklist">
+      {% for row in habit_rows %}
+        <li class="checklist-row">
+          <form method="post" action="{% url 'checkin_toggle' row.habit.id %}" class="checkin-form" data-ajax-checkin data-api-url="{% url 'api:habit-check-in' row.habit.id %}">
+            {% csrf_token %}
+            <button type="submit" class="check-box {% if row.done %}is-checked{% endif %}" aria-label="Toggle {{ row.habit.name }}">
+              {% if row.done %}✓{% endif %}
+            </button>
+          </form>
+          <div class="checklist-info">
+            <div class="checklist-title">{{ row.habit.name }}</div>
+            <div class="checklist-sub">{{ row.habit.goal_amount }} {{ row.habit.get_unit_display|lower }} · {{ row.habit.timing_label|default:"Any time today" }}</div>
+          </div>
+          <span class="checklist-right">{{ row.meta_right }}</span>
+        </li>
+      {% empty %}
+        <li class="empty-row">No active habits yet. <a href="{% url 'habit_create' %}">Add a habit</a>.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <aside class="side-col">
+    <div class="side-block">
+      <h2>This week</h2>
+      <p class="section-sub">You're finding your rhythm.</p>
+
+      <div class="week-pills">
+        {% for day in week_days %}
+          <div class="week-day">
+            <span class="week-letter">{{ day.label }}</span>
+            <span class="week-circle {% if day.count > 0 %}is-done{% elif day.is_today %}is-today{% endif %}">
+              {% if day.is_today and day.count == 0 %}Today{% elif day.count > 0 %}{{ day.count }}{% else %}—{% endif %}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="side-block">
+      <h2>Your circle</h2>
+      <div class="circle-row">
+        <div>
+          <p class="circle-title">{{ circle_msg }}</p>
+          <p class="section-sub">One habit at a time. You've got this.</p>
+        </div>
+        <a href="{% url 'leaderboard' %}" class="accent-link">View board</a>
+      </div>
+    </div>
+  </aside>
+</section>
+{% endblock %}

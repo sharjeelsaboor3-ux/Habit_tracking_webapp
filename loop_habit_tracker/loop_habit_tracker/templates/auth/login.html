@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="auth-split">
+  <div class="auth-hero">
+    <h1 class="hero-display">TRACK YOUR<br />HABITS</h1>
+  </div>
+
+  <div class="auth-panel">
+    <h2 class="auth-heading">Welcome back</h2>
+    <p class="auth-sub">Build habits one day at a time.</p>
+
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="field">
+        <label for="id_username">Email</label>
+        {{ form.username }}
+        {% for err in form.username.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="field">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+        {% for err in form.password.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <button type="submit" class="btn-primary">Sign in</button>
+    </form>
+
+    <p class="auth-alt">New here? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="container auth-footer">
+  Missed yesterday. Still in the loop.
+</footer>
+{% endblock %}

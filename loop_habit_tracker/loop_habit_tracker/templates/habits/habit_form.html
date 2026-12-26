@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Add a habit — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/habits.css' %}" />{% endblock %}
+
+{% block content %}
+<section class="form-shell">
+  <a href="{% url 'habits_list' %}" class="back-link">Habits</a>
+  <h1 class="page-title">{% if habit %}Edit habit{% else %}Add a habit{% endif %}</h1>
+  <p class="section-sub">Choose a routine you can return to.</p>
+
+  <form method="post" class="habit-form" novalidate data-api-form data-api-url="{% if habit %}{% url 'api:habit-detail' habit.id %}{% else %}{% url 'api:habit-list' %}{% endif %}" data-success-url="{% url 'habits_list' %}" data-http-method="{% if habit %}PATCH{% else %}POST{% endif %}">
+    {% csrf_token %}
+    <p class="api-status" role="status" aria-live="polite"></p>
+
+    <div class="field">
+      <label for="id_name">Habit name</label>
+      {{ form.name }}
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="id_goal_amount">Goal amount</label>
+        {{ form.goal_amount }}
+      </div>
+      <div class="field">
+        <label for="id_unit">Unit</label>
+        {{ form.unit }}
+      </div>
+    </div>
+
+    <fieldset class="schedule-box">
+      <legend>Schedule</legend>
+      <label class="day-check">{{ form.mon }} <span>Mon</span></label>
+      <label class="day-check">{{ form.tue }} <span>Tue</span></label>
+      <label class="day-check">{{ form.wed }} <span>Wed</span></label>
+      <label class="day-check">{{ form.thu }} <span>Thu</span></label>
+      <label class="day-check">{{ form.fri }} <span>Fri</span></label>
+      <label class="day-check">{{ form.sat }} <span>Sat</span></label>
+      <label class="day-check">{{ form.sun }} <span>Sun</span></label>
+    </fieldset>
+
+    <div class="reminder-row">
+      <label class="reminder-toggle">
+        {{ form.reminder_enabled }}
+        <span>Send a reminder</span>
+      </label>
+      <div class="field reminder-time-field">
+        <label for="id_reminder_time">Reminder time</label>
+        {{ form.reminder_time }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary-sm">{% if habit %}Save changes{% else %}Save habit{% endif %}</button>
+      <a href="{% url 'habits_list' %}" class="cancel-link">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

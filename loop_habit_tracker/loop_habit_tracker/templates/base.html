@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Loop{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">Loop</a>
+      <nav class="nav-links" aria-label="Primary">
+        {% block nav_links %}
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">Dashboard</a>
+            <a href="{% url 'habits_list' %}" class="{% if request.resolver_match.url_name in 'habits_list,habit_create' %}is-active{% endif %}">Habits</a>
+            <a href="{% url 'progress' %}" class="{% if request.resolver_match.url_name == 'progress' %}is-active{% endif %}">Progress</a>
+            <a href="{% url 'leaderboard' %}" class="{% if request.resolver_match.url_name == 'leaderboard' %}is-active{% endif %}">Leaderboard</a>
+            <form action="{% url 'logout' %}" method="post" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="link-btn">Sign out</button>
+            </form>
+          {% else %}
+            <a href="{% url 'leaderboard' %}" class="{% if request.resolver_match.url_name == 'leaderboard' %}is-active{% endif %}">Leaderboard</a>
+          {% endif %}
+        {% endblock %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    {% if messages %}
+      <div class="flash-list">
+        {% for message in messages %}
+          <div class="flash-item">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}{% endblock %}
+  <script src="{% static 'js/habits.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
