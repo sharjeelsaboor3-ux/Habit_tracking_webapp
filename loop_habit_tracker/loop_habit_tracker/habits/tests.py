@@ -5,9 +5,11 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from unittest.mock import patch
 from rest_framework.test import APIClient
 
 from .models import CheckIn, CircleMembership, Habit
+from .services import compute_habit_streak, pause_habit, resume_habit
 
 User = get_user_model()
 
@@ -124,3 +126,50 @@ class HabitAPITests(TestCase):
         response = self.client.get(reverse("habit_edit", args=[self.habit.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<option value="08:00" selected')
+
+    def test_chat_checkin_requires_confirmation_and_is_user_scoped(self):
+        self.client.force_login(self.user)
+        url = reverse("chat_message")
+        with patch("habits.chat_agent._groq_response", return_value={"intent": "checkin", "name": "Read"}):
+            proposed = self.client.post(url, {"message": "I have done Read today"}, format="json")
+        self.assertEqual(proposed.status_code, 200)
+        self.assertTrue(proposed.json()["pending"])
+        self.assertFalse(CheckIn.objects.filter(habit=self.habit, date=timezone.localdate()).exists())
+
+        confirmed = self.client.post(url, {"message": "yes"}, format="json")
+        self.assertEqual(confirmed.status_code, 200)
+        self.assertFalse(confirmed.json()["pending"])
+        self.assertTrue(CheckIn.objects.filter(habit=self.habit, date=timezone.localdate()).exists())
+
+    def test_chat_cancel_does_not_mutate_habit(self):
+        self.client.force_login(self.user)
+        url = reverse("chat_message")
+        with patch("habits.chat_agent._groq_response", return_value={"intent": "delete", "name": "Read"}):
+            self.client.post(url, {"message": "remove Read"}, format="json")
+        cancelled = self.client.post(url, {"message": "no"}, format="json")
+        self.assertEqual(cancelled.status_code, 200)
+        self.assertTrue(Habit.objects.filter(pk=self.habit.pk, user=self.user).exists())
+
+    def test_chat_create_asks_for_missing_details_without_creating(self):
+        self.client.force_login(self.user)
+        with patch("habits.chat_agent._groq_response", return_value={"intent": "create", "name": "Read books"}):
+            response = self.client.post(
+                reverse("chat_message"), {"message": "Create a reading habit six days a week"}, format="json"
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("goal amount", response.json()["reply"])
+        self.assertIn("leave out", response.json()["reply"])
+        self.assertFalse(Habit.objects.filter(user=self.user, name="Read books").exists())
+
+    def test_paused_days_do_not_break_per_habit_streak(self):
+        today = timezone.localdate()
+        yesterday = today - timedelta(days=1)
+        before_yesterday = today - timedelta(days=2)
+        CheckIn.objects.create(habit=self.habit, date=before_yesterday)
+        CheckIn.objects.create(habit=self.habit, date=yesterday)
+        pause_habit(self.habit, today)
+        current, longest = compute_habit_streak(self.habit, today)
+        self.assertEqual((current, longest), (2, 2))
+        resume_habit(self.habit, today)
+        self.habit.refresh_from_db()
+        self.assertTrue(self.habit.is_active)

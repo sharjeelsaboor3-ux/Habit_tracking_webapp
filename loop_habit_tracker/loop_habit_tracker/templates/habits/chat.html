@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Habit assistant — Loop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat.css' %}" />{% endblock %}
+{% block content %}
+<section class="chat-page">
+  <header class="chat-heading">
+    <p class="chat-kicker">LOOP ASSISTANT</p>
+    <h1 class="page-title">What would you like to do?</h1>
+    <p class="section-sub">I can manage your habits, but I’ll always show the exact change and ask before applying it. Your message and habit names are processed by Groq.</p>
+  </header>
+  <section class="chat-panel" aria-label="Habit assistant chat">
+    <div class="chat-messages" id="chat-messages" role="log" aria-live="polite">
+      <article class="chat-message assistant-message"><div class="message-avatar">L</div><p>Hi! I can create a habit, mark it done today, pause or resume it, or permanently remove it. I’ll ask about missing details and confirm every change.</p></article>
+    </div>
+    <p class="chat-error" id="chat-error" role="alert" hidden></p>
+    <form class="chat-form" id="chat-form" data-message-url="{% url 'chat_message' %}">
+      {% csrf_token %}
+      <label class="visually-hidden" for="chat-input">Your message</label>
+      <textarea id="chat-input" name="message" rows="2" maxlength="1000" placeholder="Tell me what you want to do…" required></textarea>
+      <button class="btn-primary-sm" type="submit" id="chat-send">Send</button>
+      <span class="chat-hint">Nothing changes until you confirm the proposal.</span>
+    </form>
+  </section>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/chat.js' %}" defer></script>{% endblock %}

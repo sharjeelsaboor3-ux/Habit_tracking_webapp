@@ -95,6 +95,17 @@ class CheckIn(models.Model):
         return f"{self.habit.name} - {self.date}"
 
 
+class HabitPause(models.Model):
+    """A half-open interval [started_on, ended_on) when a habit was paused."""
+
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="pause_periods")
+    started_on = models.DateField(default=timezone.localdate)
+    ended_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["started_on"]
+
+
 class CircleMembership(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="circle_following")
     friend = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="circle_followers")

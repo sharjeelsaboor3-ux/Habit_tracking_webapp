@@ -19,7 +19,7 @@ from .api_serializers import (
     HabitSerializer,
 )
 from .models import CheckIn, CircleMembership, Habit
-from .services import compute_streaks
+from .services import compute_streaks, pause_habit, resume_habit
 
 User = get_user_model()
 
@@ -33,6 +33,14 @@ class HabitViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    def perform_update(self, serializer):
+        was_active = serializer.instance.is_active
+        habit = serializer.save()
+        if was_active and not habit.is_active:
+            pause_habit(habit, timezone.localdate())
+        elif not was_active and habit.is_active:
+            resume_habit(habit, timezone.localdate())
 
     @action(detail=True, methods=["post", "delete"], url_path="check-in", url_name="check-in")
     def check_in(self, request, pk=None):

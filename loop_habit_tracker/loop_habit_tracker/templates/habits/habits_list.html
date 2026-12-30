@@ -22,7 +22,7 @@
     <li class="habit-row" data-habit-row>
       <div>
         <div class="habit-name">{{ h.name }}</div>
-        <div class="habit-meta">{{ h.goal_amount }} {{ h.get_unit_display|lower }} · {{ h.schedule_summary }} · {{ h.reminder_summary }}</div>
+        <div class="habit-meta">{{ h.goal_amount }} {{ h.get_unit_display|lower }} · {{ h.schedule_summary }} · {{ h.reminder_summary }} · {{ h.current_streak }} day streak (best {{ h.longest_streak }})</div>
       </div>
       <div class="habit-row-actions">
       <a class="link-btn" href="{% url 'habit_edit' h.id %}">Edit</a>

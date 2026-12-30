@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
@@ -9,6 +10,8 @@ from django.views.decorators.http import require_POST
 
 from .forms import HabitForm, RegisterForm, SignInForm
 from .models import CheckIn, CircleMembership, Habit
+from .services import compute_habit_streak, pause_habit, resume_habit
+from .chat_agent import ChatAgentError, handle_chat
 
 User = get_user_model()
 
@@ -195,6 +198,8 @@ def dashboard_view(request):
 @login_required
 def habits_list_view(request):
     habits = list(Habit.objects.filter(user=request.user))
+    for habit in habits:
+        habit.current_streak, habit.longest_streak = compute_habit_streak(habit, timezone.localdate())
     active_count = sum(1 for h in habits if h.is_active)
     return render(
         request,
@@ -230,8 +235,10 @@ def habit_edit_view(request, habit_id):
 @require_POST
 def habit_toggle_view(request, habit_id):
     habit = get_object_or_404(Habit, id=habit_id, user=request.user)
-    habit.is_active = not habit.is_active
-    habit.save(update_fields=["is_active"])
+    if habit.is_active:
+        pause_habit(habit, timezone.localdate())
+    else:
+        resume_habit(habit, timezone.localdate())
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
         return JsonResponse({"id": habit.id, "is_active": habit.is_active})
     return redirect("habits_list")
@@ -257,6 +264,34 @@ def checkin_toggle_view(request, habit_id):
             {"habit_id": habit.id, "completed": completed, "done_count": done_count, "total_count": total_count}
         )
     return redirect("dashboard")
+
+
+@login_required
+def chat_view(request):
+    return render(request, "habits/chat.html")
+
+
+@login_required
+@require_POST
+def chat_message_view(request):
+    if request.content_type != "application/json":
+        return JsonResponse({"error": "Send a JSON request."}, status=400)
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON."}, status=400)
+    message = payload.get("message") if isinstance(payload, dict) else None
+    if not isinstance(message, str) or not message.strip():
+        return JsonResponse({"error": "Enter a message first."}, status=400)
+    if len(message) > 1000:
+        return JsonResponse({"error": "Messages must be 1,000 characters or fewer."}, status=400)
+    try:
+        result = handle_chat(request.user, message.strip(), request.session)
+    except ChatAgentError as exc:
+        return JsonResponse({"error": str(exc)}, status=503)
+    except Exception:
+        return JsonResponse({"error": "The assistant could not complete that safely. Please try again."}, status=502)
+    return JsonResponse(result)
 
 
 @login_required

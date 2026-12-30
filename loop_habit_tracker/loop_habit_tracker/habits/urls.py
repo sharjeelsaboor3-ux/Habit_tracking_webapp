@@ -11,6 +11,8 @@ urlpatterns = [
     path("habits/<int:habit_id>/edit/", views.habit_edit_view, name="habit_edit"),
     path("habits/<int:habit_id>/toggle/", views.habit_toggle_view, name="habit_toggle"),
     path("habits/<int:habit_id>/checkin/", views.checkin_toggle_view, name="checkin_toggle"),
+    path("chat/", views.chat_view, name="chat"),
+    path("chat/message/", views.chat_message_view, name="chat_message"),
     path("progress/", views.progress_view, name="progress"),
     path("leaderboard/", views.leaderboard_view, name="leaderboard"),
 ]
